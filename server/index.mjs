@@ -119,6 +119,6 @@ server.on('error', (e) => {
 server.listen(PORT, '127.0.0.1', () => {
   // 브라우저가 localhost 를 IPv6 로 먼저 시도해도 기다리지 않게 양쪽에서 받는다 (IPv6 가 꺼진 PC 면 무시)
   http.createServer(onRequest).on('error', () => {}).listen(PORT, '::1');
-  console.log(`베이스 타브 뷰어 → http://localhost:${PORT}  (끄려면 Ctrl+C)`);
+  console.log(`yt-tab-player → http://localhost:${PORT}  (끄려면 Ctrl+C)`);
   openBrowser();
 });

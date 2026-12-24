@@ -123,7 +123,7 @@ async function route() {
     } catch { /* 없는 곡 → 목록으로 */ }
     history.replaceState(null, '', '#/');
   }
-  document.title = '베이스 타브 뷰어';
+  document.title = 'yt-tab-player';
   show('library');
   lastJson = '';
   refresh();

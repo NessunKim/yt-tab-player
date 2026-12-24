@@ -45,7 +45,7 @@ export function openPractice({ meta, analysis, state }) {
   const engine = new Engine(...videos);
   P = { id: meta.id, meta, analysis, S, engine, off, grid: new Grid(), taps: [], again: false, wall: 0, cur: -2 };
 
-  document.title = `${meta.title} – 베이스 타브 뷰어`;
+  document.title = `${meta.title} – yt-tab-player`;
   $('#title').textContent = meta.title;
 
   if (!sheet) {

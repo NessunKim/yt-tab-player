@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Bass TAB Viewer
+title yt-tab-player
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
