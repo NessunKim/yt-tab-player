@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>베이스 타브 뷰어</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M18 5.5v13L8.5 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 5.5v13l9.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12v-2a4 4 0 0 1 4-4h11m-3-3.5L19.5 6 16 9.5M20 12v2a4 4 0 0 1-4 4H5m3 3.5L4.5 18 8 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ───────── 곡 목록 ───────── -->
+<main id="library" hidden>
+  <form id="add">
+    <label for="url">어떤 곡을 연습할까요?</label>
+    <div class="add-row">
+      <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="유튜브 타브 영상 주소 붙여넣기">
+      <button class="solid" type="submit">가져오기</button>
+    </div>
+    <p id="add-msg" role="status"></p>
+  </form>
+  <div id="songs"></div>
+  <footer>
+    <span>유튜브에서 바로 보내기: <a id="bookmarklet" href="#">타브 뷰어로 열기</a> 를 북마크바로 끌어다 놓고, 영상 페이지에서 누르세요.</span>
+    <button id="update" class="quiet" type="button">yt-dlp 업데이트</button>
+  </footer>
+</main>
+
+<!-- ───────── 연습 화면 ───────── -->
+<main id="practice" hidden>
+  <header>
+    <a class="icon-btn" href="#/" title="곡 목록" aria-label="곡 목록"><svg><use href="#i-back"/></svg></a>
+    <h1 id="title"></h1>
+    <div class="seg" id="views" role="group" aria-label="보기">
+      <button data-view="tab" type="button">타브</button>
+      <button data-view="sheet" type="button">악보</button>
+      <button data-view="video" type="button">영상</button>
+    </div>
+    <button class="chip" id="dark" type="button" title="악보 색 반전 (D)">어두운 악보</button>
+    <button class="chip" id="help-btn" type="button" title="단축키 (?)">단축키</button>
+    <button class="icon-btn" id="full" type="button" title="전체 화면 (F)" aria-label="전체 화면"><svg><use href="#i-full"/></svg></button>
+  </header>
+
+  <section id="stage">
+    <div id="screen"><video playsinline></video><video playsinline></video><div id="crop" hidden></div></div>
+    <div id="ahead" aria-hidden="true"></div>
+    <div id="sheet" tabindex="-1"></div>
+    <div id="zoom" class="float">
+      <button data-zoom="-1" type="button" title="악보 작게" aria-label="악보 작게">−</button><button data-zoom="1" type="button" title="악보 크게" aria-label="악보 크게">＋</button>
+    </div>
+    <div id="video-tools" class="float">
+      <button id="crop-btn" type="button">타브 영역 지정</button><button id="crop-reset" type="button" hidden>자동으로</button>
+    </div>
+    <div id="count"></div>
+    <div id="toast" role="status"></div>
+    <div id="notice" hidden></div>
+  </section>
+
+  <section id="bottom">
+    <div id="tl-wrap"><canvas id="timeline"></canvas><div id="tip" hidden><img alt=""><span></span></div></div>
+    <div id="sections"></div>
+
+    <div id="transport">
+      <div id="pos">
+        <div class="big"><b id="bar-no">–</b><span id="bar-all"></span></div>
+        <div>
+          <div id="beats"></div>
+          <div id="clock"></div>
+        </div>
+      </div>
+      <div id="main-ctl">
+        <button id="prev" class="ctl" type="button" title="이전 마디 (←)" aria-label="이전 마디"><svg><use href="#i-prev"/></svg></button>
+        <button id="play" class="ctl play" type="button" title="재생/정지 (Space)" aria-label="재생/정지"><svg><use href="#i-play"/></svg></button>
+        <button id="next" class="ctl" type="button" title="다음 마디 (→)" aria-label="다음 마디"><svg><use href="#i-next"/></svg></button>
+        <div id="loop-ctl">
+          <button id="loop" class="ctl loop" type="button" title="구간 반복 켜기/끄기 (L)" aria-label="구간 반복"><svg><use href="#i-loop"/></svg><span><small id="loop-state"></small><b id="loop-txt"></b></span></button>
+          <button id="unloop" class="ctl" type="button" title="반복 구간 해제 (Esc)">해제</button>
+        </div>
+      </div>
+      <div id="speed">
+        <button data-rate="-1" type="button" title="1% 느리게 (Shift+↓)" aria-label="1% 느리게">−</button>
+        <div class="big" id="rate-box" title="마우스 휠로 조절"><b id="rate">100</b><span>%<br><i id="bpm"></i></span></div>
+        <button data-rate="1" type="button" title="1% 빠르게 (Shift+↑)" aria-label="1% 빠르게">＋</button>
+        <div id="presets"></div>
+      </div>
+    </div>
+
+    <div id="tools">
+      <div class="tool"><span>지금부터</span>
+        <button data-bars="1" type="button">1</button><button data-bars="2" type="button">2</button><button data-bars="4" type="button">4</button><button data-bars="8" type="button">8</button><span>마디 반복</span>
+      </div>
+      <button id="again" type="button" title="방금 친 두 마디를 반복. 다시 누르면 한 마디씩 앞으로 늘어남 (R)">방금 거기 다시</button>
+      <span class="gap"></span>
+      <button id="trainer" type="button" data-pop="pop-trainer" title="반복할 때마다 조금씩 빠르게 (G)">점점 빠르게</button>
+      <button id="countin" type="button" title="시작 전에 한 마디 세기 (C)">카운트인</button>
+      <button id="metro" type="button" title="메트로놈 (M)">메트로놈</button>
+      <button id="tone" type="button" title="음색 바꾸기 (E)">원음</button>
+      <button id="vol-btn" type="button" data-pop="pop-vol">음량</button>
+      <button id="grid-btn" type="button" data-pop="pop-grid">마디 맞춤</button>
+    </div>
+  </section>
+
+  <div class="pop" id="pop-trainer" hidden>
+    <label class="row"><input type="checkbox" id="tr-on"> <b>반복할 때마다 빠르게</b></label>
+    <label class="row"><span>시작</span><input type="number" id="tr-from" min="30" max="150" step="5"><i>%</i></label>
+    <label class="row"><span>목표</span><input type="number" id="tr-to" min="30" max="150" step="5"><i>%</i></label>
+    <label class="row"><span>올리는 폭</span><input type="number" id="tr-step" min="1" max="20"><i>%씩</i></label>
+    <label class="row"><span>간격</span><input type="number" id="tr-every" min="1" max="20"><i>번 반복마다</i></label>
+    <p>켜면 시작 속도로 내려가고, 구간을 반복할 때마다 올라갑니다.</p>
+  </div>
+
+  <div class="pop" id="pop-vol" hidden>
+    <label class="row"><span>영상</span><input type="range" id="vol" min="0" max="1" step="0.01"></label>
+    <label class="row"><span>메트로놈</span><input type="range" id="met-vol" min="0" max="1" step="0.01"></label>
+    <div class="row"><span>메트로놈</span><button data-met="-0.005" type="button">당기기</button><i id="met-off">0ms</i><button data-met="0.005" type="button">늦추기</button></div>
+    <div class="row"><span>내 악기</span><div class="seg"><button data-inst="bass" type="button">베이스</button><button data-inst="guitar" type="button">기타</button></div></div>
+    <p>E로 내 악기 소리를 키우거나 줄입니다.</p>
+  </div>
+
+  <div class="pop" id="pop-grid" hidden>
+    <p id="grid-info"></p>
+    <div class="seg" id="grid-mode"><button data-mode="auto" type="button">자동 인식</button><button data-mode="manual" type="button">직접 맞추기</button></div>
+    <div id="grid-manual">
+      <label class="row"><span>BPM</span><input type="number" id="g-bpm" min="30" max="300" step="0.1"><button id="g-tap" type="button">탭 (T)</button></label>
+      <div class="row"><button id="g-pin" type="button">지금이 첫 박 (B)</button><button id="g-clear" type="button">첫 박 지우기</button></div>
+      <p>재생하면서 박자에 맞춰 T를 여러 번, 마디 첫 박에서 B를 누르세요. 곡 뒷부분에서 B를 한 번 더 누르면 BPM 오차까지 보정됩니다.</p>
+    </div>
+    <label class="row"><span>한 마디</span><input type="number" id="g-beats" min="2" max="12"><i>박</i></label>
+    <label class="row"><span>첫 마디 번호</span><input type="number" id="g-first" step="1"></label>
+    <div class="row"><span>박자 밀기</span><button data-nudge="-0.01" type="button">−10ms</button><i id="g-nudge">0</i><button data-nudge="0.01" type="button">+10ms</button></div>
+    <div class="row"><span></span><button data-half="-1" type="button">−반 박</button><button data-half="1" type="button">+반 박</button></div>
+    <p>메트로놈이 음악과 어긋나면, 재생하면서 박자에 맞춰 T를 8번 치세요. 박 위치를 그만큼 옮깁니다.</p>
+    <div class="row"><button id="g-redo" type="button">영상 다시 분석</button></div>
+  </div>
+
+  <dialog id="help">
+    <h2>단축키</h2>
+    <dl id="keys"></dl>
+    <form method="dialog"><button class="solid">닫기</button></form>
+  </dialog>
+</main>
+</body>
+</html>

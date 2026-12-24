@@ -1,0 +1,13 @@
+{
+  "name": "bass-tab-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "유튜브 베이스 타브 영상 연습용 로컬 뷰어",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.mjs --open",
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test"
+  }
+}

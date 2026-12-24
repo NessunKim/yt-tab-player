@@ -1,0 +1,2 @@
+# cmd 는 CRLF 가 아니면 배치 파일을 잘못 읽을 수 있다
+*.bat text eol=crlf
