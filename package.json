@@ -2,6 +2,7 @@
   "name": "yt-tab-player",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "유튜브 베이스·기타 타브 영상 연습용 로컬 플레이어",
   "engines": { "node": ">=20" },
